@@ -125,6 +125,21 @@ body{font-family:Arial,sans-serif;background:#e8edf4;color:#222;direction:rtl;fo
   .act-bar,.disc{display:none}
   @page{margin:8mm 6mm;size:A4}
 }
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .r3{grid-template-columns:1fr 1fr}
+  .r4{grid-template-columns:1fr 1fr}
+  .ps-emp-bar,.ps-work-bar{grid-template-columns:repeat(3,1fr)}
+  .ps-body{grid-template-columns:1fr}
+  .ps-bottom{grid-template-columns:1fr 1fr}
+}
+@media(max-width:480px){
+  .r2,.r3,.r4{grid-template-columns:1fr}
+  .ps-emp-bar,.ps-work-bar{grid-template-columns:repeat(2,1fr)}
+  .ps-bottom{grid-template-columns:1fr}
+  .layout{padding:10px}
+  .app-bar h1{font-size:14px}
+}
 </style>
 </head>
 <body>
