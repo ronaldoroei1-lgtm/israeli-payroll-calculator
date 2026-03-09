@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מחשבון שכר ישראלי 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#e8edf4;color:#222;direction:rtl;font-size:13px}
+
+/* ── APP HEADER ── */
+.app-bar{background:#1b3a5c;color:#fff;padding:11px 22px;display:flex;align-items:center;gap:12px}
+.app-bar h1{font-size:17px;font-weight:700}
+.badge{background:#2980b9;border-radius:10px;padding:2px 10px;font-size:11px}
+
+/* ── LAYOUT ── */
+.layout{display:grid;grid-template-columns:350px 1fr;gap:18px;padding:18px 22px;max-width:1380px;margin:0 auto}
+
+/* ── FORM ── */
+.form-card{background:#fff;border-radius:10px;padding:17px;box-shadow:0 2px 8px rgba(0,0,0,.07)}
+.sec{font-size:11px;font-weight:700;color:#1b3a5c;text-transform:uppercase;letter-spacing:.5px;border-bottom:2px solid #d5e3f5;padding-bottom:4px;margin:16px 0 10px}
+.sec:first-child{margin-top:0}
+.fg{margin-bottom:9px}
+.fg label{display:block;font-size:11px;color:#555;font-weight:600;margin-bottom:3px}
+.fg input,.fg select{width:100%;padding:6px 9px;border:1px solid #dde4ef;border-radius:6px;font-size:12px;direction:rtl;background:#fafbfd;transition:border .15s}
+.fg input:focus,.fg select:focus{outline:none;border-color:#2980b9;box-shadow:0 0 0 3px rgba(41,128,185,.1);background:#fff}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.r3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.r4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px}
+.cb{display:flex;align-items:center;gap:7px;margin-bottom:7px;cursor:pointer}
+.cb input[type=checkbox]{width:14px;height:14px;accent-color:#1b3a5c;cursor:pointer}
+.cb label{font-size:12px;cursor:pointer}
+.indent{margin-right:21px}
+
+/* salary rows */
+.sal-row{display:grid;grid-template-columns:1fr auto auto 24px;gap:6px;align-items:center;margin-bottom:6px}
+.sal-row input{padding:5px 8px;border:1px solid #dde4ef;border-radius:5px;font-size:12px}
+.sal-row .name-in{width:100%}
+.sal-row .amt-in{width:90px;text-align:left}
+.tag{font-size:10px;background:#e8f0fc;color:#1b3a5c;border-radius:4px;padding:2px 6px;white-space:nowrap}
+.tag.red{background:#fde8e8;color:#b71c1c}
+.rm-btn{background:none;border:none;color:#c0392b;cursor:pointer;font-size:16px;line-height:1;padding:0 2px}
+.add-btn{background:#f0f6ff;border:1px dashed #2980b9;color:#2980b9;border-radius:5px;padding:5px 12px;cursor:pointer;font-size:11px;width:100%;margin-top:4px;transition:all .15s}
+.add-btn:hover{background:#e0eeff}
+
+/* ── PAYSLIP DISPLAY ── */
+.ps-card{background:#fff;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.07);overflow:hidden}
+
+/* payslip inner */
+.ps{padding:0}
+.ps-top{background:#1b3a5c;color:#fff;padding:12px 18px}
+.ps-co{font-size:15px;font-weight:700}
+.ps-co-sub{font-size:11px;opacity:.75;margin-top:1px}
+.ps-title{text-align:center;font-size:13px;font-weight:700;margin-top:6px;border-top:1px solid rgba(255,255,255,.2);padding-top:6px}
+.ps-emp-bar{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;background:#f0f4fa;border-bottom:1px solid #dde3ec;padding:7px 14px}
+.ps-ef{font-size:10px}
+.ps-ef .l{color:#888;margin-bottom:1px}
+.ps-ef .v{font-weight:700;color:#222;font-size:11px}
+.ps-work-bar{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;background:#fafbfd;border-bottom:2px solid #1b3a5c;padding:6px 14px}
+
+.ps-body{display:grid;grid-template-columns:1fr 220px;gap:0}
+.ps-main{padding:12px 14px;border-left:1px solid #e8edf4}
+
+/* salary components table */
+.ps-tbl{width:100%;border-collapse:collapse;font-size:11px;margin-bottom:10px}
+.ps-tbl th{background:#1b3a5c;color:#fff;padding:5px 8px;text-align:right;font-weight:600;font-size:10px}
+.ps-tbl th.r{text-align:left}
+.ps-tbl td{padding:5px 8px;border-bottom:1px solid #f0f2f6}
+.ps-tbl td.r{text-align:left;font-variant-numeric:tabular-nums;direction:ltr}
+.ps-tbl td.neg{color:#c0392b;text-align:left;direction:ltr}
+.ps-tbl td.calc-cell{font-size:9px;color:#999;direction:ltr}
+.ps-tbl tr.sub-hdr td{background:#eef2f8;font-weight:700;font-size:10px;color:#1b3a5c;padding:4px 8px}
+.ps-tbl tr.total-row td{background:#1b3a5c;color:#fff;font-weight:700}
+.ps-tbl tr.total-row td.r{text-align:left;direction:ltr}
+
+/* right deductions panel */
+.ps-ded{padding:12px 12px;background:#fafbff}
+.ded-title{font-size:11px;font-weight:700;color:#1b3a5c;border-bottom:2px solid #1b3a5c;margin-bottom:6px;padding-bottom:3px}
+.ded-row{display:flex;justify-content:space-between;align-items:baseline;padding:4px 0;border-bottom:1px solid #eef0f6;font-size:11px}
+.ded-row .dname{color:#333}
+.ded-row .damt{font-weight:700;color:#c0392b;direction:ltr}
+.ded-row.total{border-top:2px solid #1b3a5c;border-bottom:none;margin-top:4px;font-weight:700}
+.ded-row.total .dname{color:#1b3a5c}
+.ded-row.total .damt{color:#1b3a5c}
+
+/* employer box in right panel */
+.er-box{margin-top:12px;background:#f0fff5;border:1px solid #b2dfdb;border-radius:6px;padding:8px 10px}
+.er-box-title{font-size:10px;font-weight:700;color:#1b6b5b;margin-bottom:5px}
+.er-row{display:flex;justify-content:space-between;font-size:10px;padding:2px 0;color:#555}
+.er-row .ev{font-weight:700;color:#1b6b5b;direction:ltr}
+.er-total{border-top:1px solid #80cbc4;margin-top:4px;padding-top:4px;font-weight:700;font-size:11px;color:#004d40}
+.er-total .ev{color:#004d40}
+
+/* bottom credits + net */
+.ps-bottom{background:#f5f8ff;border-top:2px solid #1b3a5c;padding:10px 14px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.credit-box{font-size:10px}
+.credit-box .cb-title{font-weight:700;color:#1b3a5c;margin-bottom:4px;font-size:11px}
+.credit-item{display:flex;justify-content:space-between;padding:2px 0;border-bottom:1px solid #e0e6f0}
+.credit-item .cv{font-weight:700;direction:ltr}
+
+/* net box */
+.net-box{background:linear-gradient(120deg,#1b3a5c,#2980b9);color:#fff;border-radius:8px;padding:12px 16px;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.net-box .nl{font-size:12px;opacity:.85;margin-bottom:3px}
+.net-box .nv{font-size:26px;font-weight:700;direction:ltr}
+.net-box .ns{font-size:10px;opacity:.7;margin-top:2px}
+
+/* action bar */
+.act-bar{padding:12px 16px;background:#f0f4fa;border-top:1px solid #dde3ec;display:flex;gap:10px;flex-wrap:wrap}
+.btn{padding:8px 16px;border-radius:6px;border:none;cursor:pointer;font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:6px;transition:all .18s}
+.btn:hover{transform:translateY(-1px)}
+.btn-pdf{background:#c0392b;color:#fff}
+.btn-pdf:hover{background:#a93226;box-shadow:0 4px 12px rgba(192,57,43,.3)}
+.btn-xl{background:#27ae60;color:#fff}
+.btn-xl:hover{background:#219a52;box-shadow:0 4px 12px rgba(39,174,96,.3)}
+.disc{font-size:10px;color:#aaa;padding:0 16px 12px;font-style:italic}
+
+/* ── PRINT ── */
+@media print{
+  body{background:#fff;font-size:10px}
+  .no-print{display:none!important}
+  .layout{display:block;padding:0}
+  .form-card{display:none}
+  .ps-card{box-shadow:none;border-radius:0}
+  .act-bar,.disc{display:none}
+  @page{margin:8mm 6mm;size:A4}
+}
+</style>
+</head>
+<body>
+
+<div class="app-bar no-print">
+  <h1>🧾 מחשבון שכר ישראלי</h1>
+  <span class="badge">2026 · תיקון 252</span>
+</div>
+
+<div class="layout">
+
+<!-- ══════ FORM ══════ -->
+<div class="form-card no-print">
+
+  <div class="sec">פרטי מעסיק</div>
+  <div class="fg"><label>שם החברה</label><input id="coName" placeholder="שם החברה" value="חברת דוגמה בע&quot;מ" oninput="recalc()"></div>
+  <div class="fg"><label>כתובת</label><input id="coAddr" placeholder="כתובת המעסיק" value="רחוב הראשי 1, תל אביב" oninput="recalc()"></div>
+  <div class="r2">
+    <div class="fg"><label>תיק ניכויים מ.ה.</label><input id="taxFile" placeholder="מספר תיק" value="" oninput="recalc()"></div>
+    <div class="fg"><label>תיק ב.ל.</label><input id="niFile" placeholder="מספר תיק" value="" oninput="recalc()"></div>
+  </div>
+
+  <div class="sec">פרטי עובד</div>
+  <div class="r2">
+    <div class="fg"><label>שם העובד</label><input id="empName" placeholder="שם מלא" value="ישראל ישראלי" oninput="recalc()"></div>
+    <div class="fg"><label>ת.ז.</label><input id="empId" placeholder="000000000" value="" oninput="recalc()"></div>
+  </div>
+  <div class="r3">
+    <div class="fg"><label>מס' עובד</label><input id="empNum" placeholder="001" value="001" oninput="recalc()"></div>
+    <div class="fg"><label>מחלקה</label><input id="dept" placeholder="מחלקה" value="" oninput="recalc()"></div>
+    <div class="fg"><label>דרגה</label><input id="grade" placeholder="דרגה" value="" oninput="recalc()"></div>
+  </div>
+  <div class="r2">
+    <div class="fg"><label>תחילת עבודה</label><input id="startDate" type="date" value="2024-01-01" oninput="recalc()"></div>
+    <div class="fg"><label>חודש שכר</label><input id="payMonth" type="month" value="2026-03" oninput="recalc()"></div>
+  </div>
+  <div class="r3">
+    <div class="fg"><label>בנק</label><input id="bank" placeholder="מס' בנק" value="" oninput="recalc()"></div>
+    <div class="fg"><label>סניף</label><input id="branch" placeholder="מס' סניף" value="" oninput="recalc()"></div>
+    <div class="fg"><label>חשבון</label><input id="account" placeholder="מס' חשבון" value="" oninput="recalc()"></div>
+  </div>
+
+  <div class="sec">רכיבי שכר פנסיוניים</div>
+  <div style="font-size:10px;color:#888;margin-bottom:7px">רכיבים אלו נכללים בשכר לקופ"ג ובחישוב הנעדרויות</div>
+  <div id="pensionable-rows"></div>
+  <button class="add-btn" onclick="addRow('p')">+ הוסף רכיב פנסיוני</button>
+
+  <div class="sec">רכיבי שכר לא פנסיוניים</div>
+  <div style="font-size:10px;color:#888;margin-bottom:7px">נסיעות, תוספות חד-פעמיות, שווי קיצבה — לא נכללים בשכר לקופ"ג</div>
+  <div id="nonpensionable-rows"></div>
+  <button class="add-btn" onclick="addRow('n')">+ הוסף רכיב לא פנסיוני</button>
+
+  <div class="sec">נוכחות</div>
+  <div style="display:flex;gap:18px;margin-bottom:9px;font-size:12px;align-items:center">
+    <label style="display:flex;align-items:center;gap:5px;cursor:pointer;font-weight:600;color:#1b3a5c">
+      <input type="radio" name="absMode" value="days" checked onchange="setAbsMode()"> לפי ימים (ידני)
+    </label>
+    <label style="display:flex;align-items:center;gap:5px;cursor:pointer;font-weight:600;color:#1b3a5c">
+      <input type="radio" name="absMode" value="hours" onchange="setAbsMode()"> לפי שעות (אוטומטי)
+    </label>
+  </div>
+  <div class="r2">
+    <div class="fg"><label>ימי תקן בחודש</label><input id="stdDays" type="number" value="21.67" step="0.01" oninput="recalc()"></div>
+    <div class="fg"><label>שעות תקן בחודש</label><input id="stdHours" type="number" value="182" step="0.5" oninput="recalc()"></div>
+  </div>
+  <div class="r3">
+    <div class="fg"><label>ימי עבודה בחודש</label><input id="workDays" type="number" value="21" oninput="recalc()"></div>
+    <div class="fg" id="workHoursField" style="display:none"><label>שעות שעבד</label><input id="workHours" type="number" value="182" step="0.01" oninput="recalc()"></div>
+    <div class="fg"><label>ימי היעדרות</label><input id="absDays" type="number" value="0" step="0.01" min="0" oninput="recalc()"></div>
+  </div>
+
+  <div class="sec">מידע אישי לצרכי מס</div>
+  <div class="r2">
+    <div class="fg"><label>מין</label>
+      <select id="gender" onchange="recalc()"><option value="m">גבר</option><option value="f">אישה</option></select></div>
+    <div class="fg"><label>מצב משפחתי</label>
+      <select id="marital" onchange="recalc()"><option value="s">רווק/ה</option><option value="m">נשוי/אה</option><option value="d">גרוש/ה</option></select></div>
+  </div>
+  <div class="r3">
+    <div class="fg"><label>ילדים עד גיל 18</label><input id="kids18" type="number" value="0" min="0" oninput="recalc()"></div>
+    <div class="fg"><label>ילדים עד גיל 5 (אישה)</label><input id="kids5" type="number" value="0" min="0" oninput="recalc()"></div>
+    <div class="fg"><label>נקודות זיכוי נוספות</label><input id="extraCr" type="number" value="0" step="0.25" oninput="recalc()"></div>
+  </div>
+
+  <div class="sec">פנסיה</div>
+  <div class="cb"><input type="checkbox" id="hasPension" checked onchange="recalc()"><label for="hasPension">יש הפרשות פנסיה</label></div>
+  <div id="pensionFields" class="indent">
+    <div class="fg"><label>שם קרן / ביטוח</label><input id="pensionName" value="הפניקס פנסיה" oninput="recalc()"></div>
+    <div class="r3">
+      <div class="fg"><label>עובד %</label><input id="pensEmp" type="number" value="6" step="0.5" oninput="recalc()"></div>
+      <div class="fg"><label>מעסיק %</label><input id="pensEr" type="number" value="6.5" step="0.5" oninput="recalc()"></div>
+      <div class="fg"><label>פיצויים %</label><input id="pensSev" type="number" value="6" step="0.5" oninput="recalc()"></div>
+    </div>
+  </div>
+
+  <div class="sec">קרן השתלמות</div>
+  <div class="cb"><input type="checkbox" id="hasHish" onchange="recalc()"><label for="hasHish">יש קרן השתלמות</label></div>
+  <div id="hishFields" class="indent r2" style="display:none">
+    <div class="fg"><label>עובד %</label><input id="hishEmp" type="number" value="2.5" step="0.5" oninput="recalc()"></div>
+    <div class="fg"><label>מעסיק %</label><input id="hishEr" type="number" value="7.5" step="0.5" oninput="recalc()"></div>
+  </div>
+
+</div>
+<!-- /form -->
+
+<!-- ══════ PAYSLIP ══════ -->
+<div class="ps-card">
+<div class="ps">
+
+  <!-- TOP BAR -->
+  <div class="ps-top">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div>
+        <div class="ps-co" id="ps-co">ולנשטין חברת רואי חשבון</div>
+        <div class="ps-co-sub" id="ps-addr">גרניט 11, פתח תקווה</div>
+        <div class="ps-co-sub" style="margin-top:3px">
+          תיק ניכויים מ.ה.: <span id="ps-taxfile">935061267</span> &nbsp;|&nbsp;
+          תיק ב.ל.: <span id="ps-nifile">935061267</span>
+        </div>
+      </div>
+      <div style="text-align:center">
+        <div style="font-size:16px;font-weight:700" id="ps-monthtitle">תלוש משכורת לחודש 1/2026</div>
+        <div style="font-size:11px;opacity:.75;margin-top:3px">הערכה בלבד · שיעורי 2026 · תיקון 252</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EMPLOYEE BAR -->
+  <div class="ps-emp-bar">
+    <div class="ps-ef"><div class="l">שם עובד</div><div class="v" id="ps-name">—</div></div>
+    <div class="ps-ef"><div class="l">מס' עובד</div><div class="v" id="ps-num">—</div></div>
+    <div class="ps-ef"><div class="l">ת.ז.</div><div class="v" id="ps-tid">—</div></div>
+    <div class="ps-ef"><div class="l">מחלקה</div><div class="v" id="ps-dept">—</div></div>
+    <div class="ps-ef"><div class="l">תחילת עבודה</div><div class="v" id="ps-start">—</div></div>
+    <div class="ps-ef"><div class="l">דרגה</div><div class="v" id="ps-grade">—</div></div>
+  </div>
+
+  <!-- WORK BAR -->
+  <div class="ps-work-bar">
+    <div class="ps-ef"><div class="l">שכר לקופ"ג</div><div class="v" id="ps-penbase">—</div></div>
+    <div class="ps-ef"><div class="l">תעריף יום</div><div class="v" id="ps-dayrate">—</div></div>
+    <div class="ps-ef"><div class="l">ימי עבודה</div><div class="v" id="ps-days">—</div></div>
+    <div class="ps-ef"><div class="l">שעות עבודה</div><div class="v" id="ps-hours">—</div></div>
+    <div class="ps-ef"><div class="l">בנק | סניף | חשבון</div><div class="v" id="ps-bank">—</div></div>
+    <div class="ps-ef"><div class="l">ימי היעדרות</div><div class="v" id="ps-abs">0</div></div>
+  </div>
+
+  <!-- BODY: main + deductions -->
+  <div class="ps-body">
+
+    <!-- MAIN TABLE -->
+    <div class="ps-main">
+      <table class="ps-tbl" id="ps-sal-tbl">
+        <thead>
+          <tr>
+            <th style="width:35%">תיאור</th>
+            <th class="r" style="width:14%">כמות</th>
+            <th class="r" style="width:18%">תעריף ₪</th>
+            <th class="r" style="width:18%">סכום ₪</th>
+            <th class="r" style="width:15%;font-size:9px">חישוב</th>
+          </tr>
+        </thead>
+        <tbody id="sal-tbody"></tbody>
+      </table>
+
+      <!-- bottom info boxes -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px">
+        <div style="background:#f5f8ff;border:1px solid #d0ddf5;border-radius:6px;padding:8px 10px">
+          <div style="font-size:10px;font-weight:700;color:#1b3a5c;margin-bottom:4px">נתוני חבות</div>
+          <div class="ded-row"><span class="dname">חייב מ.ה.</span><span class="damt" style="color:#333" id="ps-taxable">—</span></div>
+          <div class="ded-row"><span class="dname">חייב ב.ל.</span><span class="damt" style="color:#333" id="ps-ni-taxable">—</span></div>
+        </div>
+        <div style="background:#f5f8ff;border:1px solid #d0ddf5;border-radius:6px;padding:8px 10px">
+          <div style="font-size:10px;font-weight:700;color:#1b3a5c;margin-bottom:4px">מעסיק — חודשי</div>
+          <div class="ded-row"><span class="dname">פיצויים חודשי</span><span class="damt" style="color:#27ae60" id="ps-sev-mo">—</span></div>
+          <div class="ded-row"><span class="dname">קופ"ג מעסיק</span><span class="damt" style="color:#27ae60" id="ps-pener-mo">—</span></div>
+          <div class="ded-row" id="hish-mo-row" style="display:none"><span class="dname">קה"ל מעסיק</span><span class="damt" style="color:#27ae60" id="ps-hisher-mo">—</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DEDUCTIONS PANEL -->
+    <div class="ps-ded">
+      <div class="ded-title">ניכויי חובה</div>
+      <div id="ded-rows"></div>
+
+      <div class="er-box">
+        <div class="er-box-title">עלות מעסיק</div>
+        <div class="er-row"><span>ביטוח לאומי</span><span class="ev" id="er-ni">—</span></div>
+        <div class="er-row"><span>מס בריאות</span><span class="ev" id="er-h">—</span></div>
+        <div class="er-row" id="er-pen-row"><span id="er-pen-label">פנסיה מעסיק</span><span class="ev" id="er-pen">—</span></div>
+        <div class="er-row" id="er-sev-row"><span>פיצויים</span><span class="ev" id="er-sev">—</span></div>
+        <div class="er-row" id="er-hish-row" style="display:none"><span>קה"ל מעסיק</span><span class="ev" id="er-hish">—</span></div>
+        <div class="er-row er-total"><span>עלות כוללת</span><span class="ev" id="er-total">—</span></div>
+      </div>
+    </div>
+
+  </div><!-- /ps-body -->
+
+  <!-- BOTTOM: credits + net -->
+  <div class="ps-bottom">
+
+    <div class="credit-box">
+      <div class="cb-title">נקודות זיכוי</div>
+      <div class="credit-item"><span>סה"כ נקודות</span><span class="cv" id="cr-pts">—</span></div>
+      <div class="credit-item"><span>זיכוי אישי</span><span class="cv" id="cr-personal">—</span></div>
+      <div class="credit-item"><span>זיכוי גמל (35%)</span><span class="cv" id="cr-gamel">—</span></div>
+      <div class="credit-item" style="border:none;font-weight:700"><span>סה"כ זיכוי ממס</span><span class="cv" id="cr-total">—</span></div>
+    </div>
+
+    <div class="credit-box">
+      <div class="cb-title">מס שולי ופרוט מס</div>
+      <div class="credit-item"><span>הכנסה חייבת</span><span class="cv" id="tax-base">—</span></div>
+      <div class="credit-item"><span>מס לפני זיכויים</span><span class="cv" id="tax-before">—</span></div>
+      <div class="credit-item"><span>פחות זיכויים</span><span class="cv" id="tax-credits-disp">—</span></div>
+      <div class="credit-item" style="border:none;font-weight:700"><span>מס הכנסה סופי</span><span class="cv" id="tax-final">—</span></div>
+    </div>
+
+    <div class="net-box">
+      <div class="nl">💰 שכר נטו לתשלום</div>
+      <div class="nv" id="ps-net">—</div>
+      <div class="ns">סה"כ תשלומים: <span id="ps-gross-pay">—</span> ₪</div>
+    </div>
+
+  </div>
+
+</div><!-- /ps -->
+
+<div class="act-bar no-print">
+  <button class="btn btn-pdf" onclick="window.print()">🖨️ הדפסה / שמור PDF</button>
+  <button class="btn btn-xl" onclick="exportExcel()">📊 הורד Excel מפורט</button>
+</div>
+<div class="disc">* הערכה בלבד על בסיס שיעורי 2026 (תיקון 252). הסכומים בפועל עשויים להשתנות. מומלץ להתייעץ עם רואה חשבון מוסמך.</div>
+
+</div><!-- /ps-card -->
+
+</div><!-- /layout -->
+
+<script>
+// ══════════════════════════════════════
+//  2026 RATES
+// ══════════════════════════════════════
+const TAX_BRACKETS=[{c:7010,r:.10},{c:10060,r:.14},{c:16150,r:.20},{c:22440,r:.31},{c:46690,r:.35},{c:60130,r:.47},{c:Infinity,r:.50}];
+const CR_VAL=242;
+const NI_R_CEIL=7703, NI_F_CEIL=51910;
+const NI_E_R=.0104, NI_E_F=.07, H_E_R=.0323, H_E_F=.0517;
+const NI_ER_R=.0451, NI_ER_F=.076, H_ER_R=.034, H_ER_F=.0345;
+const PENSION_CR_CEIL=9714; // recognized salary ceiling for pension tax credit 2026
+const PENSION_CR_RATE=.35;
+const MONTHS_HE=['','ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+
+// ══════════════════════════════════════
+//  SALARY ROWS STATE
+// ══════════════════════════════════════
+let pRows=[
+  {id:1,name:'שכר יסוד',amount:15000}
+];
+let nRows=[
+  {id:3,name:'נסיעות',amount:0}
+];
+let nextId=5;
+
+function setAbsMode(){
+  const mode=document.querySelector('input[name="absMode"]:checked')?.value||'days';
+  const absEl=document.getElementById('absDays');
+  const hoursField=document.getElementById('workHoursField');
+  if(mode==='hours'){
+    hoursField.style.display='';
+    absEl.readOnly=true;
+    absEl.style.background='#f0f4fa';
+    absEl.style.color='#555';
+  } else {
+    hoursField.style.display='none';
+    absEl.readOnly=false;
+    absEl.style.background='';
+    absEl.style.color='';
+    absEl.value='0';
+  }
+  recalc();
+}
+function addRow(type){
+  const arr = type==='p' ? pRows : nRows;
+  arr.push({id:nextId++,name:'',amount:0});
+  renderRows(); recalc();
+}
+function removeRow(id,type){
+  if(type==='p') pRows=pRows.filter(r=>r.id!==id);
+  else nRows=nRows.filter(r=>r.id!==id);
+  renderRows(); recalc();
+}
+function renderRows(){
+  renderRowGroup('pensionable-rows', pRows, 'p');
+  renderRowGroup('nonpensionable-rows', nRows, 'n');
+}
+function renderRowGroup(containerId, arr, type){
+  const c=document.getElementById(containerId);
+  c.innerHTML='';
+  for(const row of arr){
+    const d=document.createElement('div');
+    d.className='sal-row';
+    d.innerHTML=`
+      <input class="name-in" type="text" placeholder="${type==='p'?'שם רכיב':'שם רכיב'}" value="${row.name}" oninput="updateRow(${row.id},'${type}','name',this.value)">
+      <input class="amt-in" type="number" placeholder="סכום" value="${row.amount}" min="0" oninput="updateRow(${row.id},'${type}','amount',this.value)">
+      <span class="tag ${type==='n'?'red':''}">${type==='p'?'פנסיוני':'לא פנסיוני'}</span>
+      <button class="rm-btn" onclick="removeRow(${row.id},'${type}')">×</button>`;
+    c.appendChild(d);
+  }
+}
+function updateRow(id,type,field,val){
+  const arr=type==='p'?pRows:nRows;
+  const row=arr.find(r=>r.id===id);
+  if(!row)return;
+  row[field]= field==='amount' ? (parseFloat(val)||0) : val;
+  recalc();
+}
+
+// ══════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════
+const r2=n=>Math.round(n*100)/100;
+const fmtN=n=>n.toLocaleString('he-IL',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmt=n=>Math.abs(n).toLocaleString('he-IL',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pct=p=>(p*100).toFixed(2)+'%';
+
+function calcTax(gross,credits){
+  let tax=0,prev=0;
+  const steps=[];
+  for(const b of TAX_BRACKETS){
+    if(gross<=prev)break;
+    const chunk=Math.min(gross,b.c)-prev;
+    const t=chunk*b.r;
+    tax+=t; steps.push({from:prev+1,to:Math.min(gross,b.c),rate:b.r,chunk,t});
+    prev=b.c;
+  }
+  const credAmt=credits*CR_VAL;
+  return{finalTax:r2(Math.max(0,tax-credAmt)),taxBefore:r2(tax),credAmt:r2(credAmt),steps};
+}
+function calcNI(gross){
+  const ins=Math.min(gross,NI_F_CEIL);
+  const red=Math.min(ins,NI_R_CEIL);
+  const full=Math.max(0,ins-NI_R_CEIL);
+  return{ni:r2(red*NI_E_R+full*NI_E_F),h:r2(red*H_E_R+full*H_E_F),red,full};
+}
+function calcNIEr(gross){
+  const ins=Math.min(gross,NI_F_CEIL);
+  const red=Math.min(ins,NI_R_CEIL);
+  const full=Math.max(0,ins-NI_R_CEIL);
+  return{ni:r2(red*NI_ER_R+full*NI_ER_F),h:r2(red*H_ER_R+full*H_ER_F)};
+}
+function getBaseCredits(){
+  const g=document.getElementById('gender').value;
+  const k18=+document.getElementById('kids18').value||0;
+  const k5=+document.getElementById('kids5').value||0;
+  const ex=+document.getElementById('extraCr').value||0;
+  const base=g==='m'?2.25:2.75;
+  return r2(base+k18+(g==='f'?k5*1.5:0)+ex);
+}
+function getPensionGamelCredit(pensionEmpAmt, pensionBase){
+  // זיכוי גמל: 35% × min(employee contribution, 7% × min(pensionable salary, ceiling))
+  const recognized=Math.min(pensionBase,PENSION_CR_CEIL)*0.07;
+  return r2(Math.min(pensionEmpAmt,recognized)*PENSION_CR_RATE);
+}
+
+// ══════════════════════════════════════
+//  MAIN RECALC
+// ══════════════════════════════════════
+function recalc(){
+  // Toggles
+  document.getElementById('pensionFields').style.display=document.getElementById('hasPension').checked?'':'none';
+  document.getElementById('hishFields').style.display=document.getElementById('hasHish').checked?'grid':'none';
+
+  // Inputs
+  const stdDays=+document.getElementById('stdDays').value||21.67;
+  const stdHours=+document.getElementById('stdHours').value||182;
+  const workDays=+document.getElementById('workDays').value||21;
+  const workHours=+document.getElementById('workHours').value||0;
+  const absMode=document.querySelector('input[name="absMode"]:checked')?.value||'days';
+  let absDays;
+  if(absMode==='hours'){
+    absDays=stdHours>0 ? r2(Math.max(0,(stdHours-workHours)*stdDays/stdHours)) : 0;
+    const absEl=document.getElementById('absDays');
+    absEl.value=absDays.toFixed(2);
+  } else {
+    absDays=+document.getElementById('absDays').value||0;
+  }
+  const hasPension=document.getElementById('hasPension').checked;
+  const hasHish=document.getElementById('hasHish').checked;
+  const pensEmpPct=(+document.getElementById('pensEmp').value||0)/100;
+  const pensErPct=(+document.getElementById('pensEr').value||0)/100;
+  const pensSevPct=(+document.getElementById('pensSev').value||0)/100;
+  const hishEmpPct=(+document.getElementById('hishEmp').value||0)/100;
+  const hishErPct=(+document.getElementById('hishEr').value||0)/100;
+  const pensionName=document.getElementById('pensionName').value||'פנסיה';
+
+  // Salary components
+  const pensionable=pRows.reduce((s,r)=>s+r.amount,0);
+  const nonPension=nRows.filter(r=>r.name!=='שווי קיצבה').reduce((s,r)=>s+r.amount,0);
+  const bivInKind=nRows.find(r=>r.name==='שווי קיצבה');
+  const bivAmt=bivInKind?bivInKind.amount:0;
+
+  // Daily rate & absence deduction (based on pensionable salary)
+  const dayRate=stdDays>0?r2(pensionable/stdDays):0;
+  const absDeduction=r2(absDays*dayRate);
+
+  // Gross amounts
+  const grossPayment=r2(pensionable - absDeduction + nonPension + bivAmt);
+  const actualPayment=r2(pensionable - absDeduction + nonPension); // cash (excluding biv)
+  const taxableIncome=grossPayment; // includes biv
+
+  // Pension base (pensionable salary, no absences deduction for pension base)
+  const pensionBase=pensionable; // pension is on full salary before absences in most cases
+  const pensEmpAmt=hasPension?r2(pensionBase*pensEmpPct):0;
+  const pensErAmt=hasPension?r2(pensionBase*pensErPct):0;
+  const pensSevAmt=hasPension?r2(pensionBase*pensSevPct):0;
+  const hishEmpAmt=hasHish?r2(pensionBase*hishEmpPct):0;
+  const hishErAmt=hasHish?r2(pensionBase*hishErPct):0;
+
+  // Credits
+  const baseCr=getBaseCredits();
+  const gamelCr=hasPension?getPensionGamelCredit(pensEmpAmt,pensionBase):0;
+  const totalCredits=r2(baseCr+gamelCr/CR_VAL); // convert back to points for display? No - keep as amounts
+  const totalCrAmt=r2(baseCr*CR_VAL+gamelCr);
+
+  // Tax (credits in ₪, not points for the internal calc)
+  // We override the normal calcTax to use totalCrAmt directly
+  let taxBeforeCredits=0,taxSteps=[];
+  let prev=0;
+  for(const b of TAX_BRACKETS){
+    if(taxableIncome<=prev)break;
+    const chunk=Math.min(taxableIncome,b.c)-prev;
+    const t=chunk*b.r;
+    taxBeforeCredits+=t;
+    taxSteps.push({from:prev+1,to:Math.min(taxableIncome,b.c),rate:b.r,chunk,t});
+    prev=b.c;
+  }
+  taxBeforeCredits=r2(taxBeforeCredits);
+  const finalTax=r2(Math.max(0,taxBeforeCredits-totalCrAmt));
+
+  // NI + Health
+  const{ni,h,red:niRed,full:niFull}=calcNI(taxableIncome);
+  const{ni:erNI,h:erH}=calcNIEr(taxableIncome);
+
+  // Net
+  const net=r2(actualPayment - finalTax - ni - h - pensEmpAmt - hishEmpAmt);
+  const totalDeductions=r2(finalTax+ni+h+pensEmpAmt+(hishEmpAmt||0));
+  const employerTotal=r2(pensionable+erNI+erH+pensErAmt+pensSevAmt+hishErAmt);
+
+  // ══════ UPDATE HEADER ══════
+  const mn=document.getElementById('payMonth').value||'';
+  const[yr,mo]=mn.split('-');
+  const moHe=mo?`${MONTHS_HE[+mo]} ${yr}`:'—';
+  const moShort=mo?`${+mo}/${yr}`:'—';
+  setText('ps-co',document.getElementById('coName').value||'—');
+  setText('ps-addr',document.getElementById('coAddr').value||'—');
+  setText('ps-taxfile',document.getElementById('taxFile').value||'—');
+  setText('ps-nifile',document.getElementById('niFile').value||'—');
+  setText('ps-monthtitle',`תלוש משכורת לחודש ${moShort}`);
+  setText('ps-name',document.getElementById('empName').value||'—');
+  setText('ps-num',document.getElementById('empNum').value||'—');
+  setText('ps-tid',document.getElementById('empId').value||'—');
+  setText('ps-dept',document.getElementById('dept').value||'—');
+  const sd=document.getElementById('startDate').value||'';
+  setText('ps-start',sd?sd.split('-').reverse().join('/'):'—');
+  setText('ps-grade',document.getElementById('grade').value||'—');
+  setText('ps-penbase',fmtN(pensionBase)+' ₪');
+  setText('ps-dayrate',fmtN(dayRate)+' ₪');
+  setText('ps-days',workDays);
+  setText('ps-hours',workHours.toFixed(2));
+  setText('ps-bank',`${document.getElementById('bank').value}|${document.getElementById('branch').value}|${document.getElementById('account').value}`);
+  setText('ps-abs',absDays.toFixed(2));
+
+  // ══════ SALARY TABLE ══════
+  const salTbody=document.getElementById('sal-tbody');
+  salTbody.innerHTML='';
+  // Pensionable rows
+  addTblSection(salTbody,'רכיבי שכר פנסיוניים');
+  for(const r of pRows){
+    if(!r.name&&!r.amount)continue;
+    addTblRow(salTbody,r.name,'1.00',fmtN(r.amount),fmtN(r.amount),'',false);
+  }
+  // Absence deduction
+  if(absDays>0){
+    addTblRow(salTbody,'הנעדרויות',absDays.toFixed(2),fmtN(dayRate),fmtN(absDeduction),`${absDays}×${fmtN(dayRate)}`,true);
+  }
+  // Non-pensionable rows
+  if(nRows.length>0){
+    addTblSection(salTbody,'רכיבים לא פנסיוניים');
+    for(const r of nRows){
+      if(!r.name&&!r.amount)continue;
+      addTblRow(salTbody,r.name,'1.00',fmtN(r.amount),fmtN(r.amount),'',false);
+    }
+  }
+  // Total
+  const tr=document.createElement('tr');
+  tr.className='total-row';
+  tr.innerHTML=`<td colspan="3">סה"כ תשלומים ברוטו (כולל שווי קיצבה)</td><td class="r">${fmtN(grossPayment)}</td><td></td>`;
+  salTbody.appendChild(tr);
+  const tr2=document.createElement('tr');
+  tr2.className='total-row';
+  tr2.style.background='#27ae60';
+  tr2.innerHTML=`<td colspan="3">סה"כ לתשלום בפועל</td><td class="r">${fmtN(actualPayment)}</td><td></td>`;
+  salTbody.appendChild(tr2);
+
+  // ══════ DEDUCTIONS ══════
+  const dedContainer=document.getElementById('ded-rows');
+  dedContainer.innerHTML='';
+  const deductions=[
+    {name:'מס הכנסה', amt:finalTax,
+     calc:`מדרגות: ${taxSteps.map(s=>`${fmt(s.chunk)}×${(s.rate*100).toFixed(0)}%=${fmt(s.t)}`).join(' + ')}<br>פחות זיכויים: ${fmtN(totalCrAmt)}`},
+    {name:'ביטוח לאומי', amt:ni,
+     calc:`${fmtN(niRed)}×1.04% + ${fmtN(niFull)}×7.00%`},
+    {name:'מס בריאות', amt:h,
+     calc:`${fmtN(niRed)}×3.23% + ${fmtN(niFull)}×5.17%`},
+  ];
+  if(hasPension) deductions.push({name:pensionName, amt:pensEmpAmt, calc:`${fmtN(pensionBase)}×${(pensEmpPct*100).toFixed(1)}%`});
+  if(hasHish)    deductions.push({name:`קרן השתלמות עובד`, amt:hishEmpAmt, calc:`${fmtN(pensionBase)}×${(hishEmpPct*100).toFixed(1)}%`});
+
+  for(const d of deductions){
+    const dv=document.createElement('div');
+    dv.className='ded-row';
+    dv.innerHTML=`<span class="dname">${d.name}<br><span style="font-size:9px;color:#aaa;direction:ltr">${d.calc||''}</span></span><span class="damt">${fmtN(d.amt)}</span>`;
+    dedContainer.appendChild(dv);
+  }
+  const totDiv=document.createElement('div');
+  totDiv.className='ded-row total';
+  totDiv.innerHTML=`<span class="dname">סה"כ ניכויים</span><span class="damt">${fmtN(totalDeductions)}</span>`;
+  dedContainer.appendChild(totDiv);
+
+  // ══════ EMPLOYER ══════
+  setText('er-ni',fmtN(erNI));
+  setText('er-h',fmtN(erH));
+  if(hasPension){
+    setText('er-pen-label',`${pensionName} (מעסיק ${(pensErPct*100).toFixed(1)}%)`);
+    setText('er-pen',fmtN(pensErAmt));
+    setText('er-sev',fmtN(pensSevAmt));
+    document.getElementById('er-pen-row').style.display='';
+    document.getElementById('er-sev-row').style.display='';
+    setText('ps-sev-mo',fmtN(pensSevAmt)+' ₪');
+    setText('ps-pener-mo',fmtN(pensErAmt)+' ₪');
+  } else {
+    document.getElementById('er-pen-row').style.display='none';
+    document.getElementById('er-sev-row').style.display='none';
+    setText('ps-sev-mo','—'); setText('ps-pener-mo','—');
+  }
+  if(hasHish){
+    setText('er-hish',fmtN(hishErAmt));
+    document.getElementById('er-hish-row').style.display='';
+    document.getElementById('hish-mo-row').style.display='';
+    setText('ps-hisher-mo',fmtN(hishErAmt)+' ₪');
+  } else {
+    document.getElementById('er-hish-row').style.display='none';
+    document.getElementById('hish-mo-row').style.display='none';
+  }
+  setText('er-total',fmtN(employerTotal)+' ₪');
+
+  // ══════ CREDITS BOX ══════
+  setText('cr-pts',baseCr.toFixed(2));
+  setText('cr-personal',fmtN(baseCr*CR_VAL)+' ₪');
+  setText('cr-gamel',fmtN(gamelCr)+' ₪');
+  setText('cr-total',fmtN(totalCrAmt)+' ₪');
+
+  // ══════ TAX BOX ══════
+  setText('tax-base',fmtN(taxableIncome)+' ₪');
+  setText('tax-before',fmtN(taxBeforeCredits)+' ₪');
+  setText('tax-credits-disp',fmtN(totalCrAmt)+' ₪');
+  setText('tax-final',fmtN(finalTax)+' ₪');
+
+  // ══════ NET BOX ══════
+  setText('ps-net',fmtN(net)+' ₪');
+  setText('ps-gross-pay',fmtN(actualPayment));
+  setText('ps-taxable',fmtN(taxableIncome)+' ₪');
+  setText('ps-ni-taxable',fmtN(taxableIncome)+' ₪');
+
+  // Store for Excel
+  window._D={
+    moHe,moShort,pensionName,
+    pensionBase,pensionable,absDeduction,absDays,dayRate,nonPension,bivAmt,
+    grossPayment,actualPayment,taxableIncome,
+    baseCr,gamelCr,totalCrAmt,
+    taxBeforeCredits,finalTax,taxSteps,
+    ni,h,niRed,niFull,
+    pensEmpAmt,pensErAmt,pensSevAmt,pensEmpPct,pensErPct,pensSevPct,
+    hishEmpAmt,hishErAmt,hishEmpPct,hishErPct,hasHish,hasPension,
+    erNI,erH,employerTotal,net,totalDeductions,
+    empName:document.getElementById('empName').value,
+    coName:document.getElementById('coName').value,
+    pRows:[...pRows],nRows:[...nRows]
+  };
+}
+
+function setText(id,val){const e=document.getElementById(id);if(e)e.textContent=val;}
+function addTblSection(tbody,label){
+  const tr=document.createElement('tr');tr.className='sub-hdr';
+  tr.innerHTML=`<td colspan="5">${label}</td>`;tbody.appendChild(tr);
+}
+function addTblRow(tbody,desc,qty,rate,amt,calcTxt,isNeg){
+  const tr=document.createElement('tr');
+  tr.innerHTML=`
+    <td>${desc}</td>
+    <td class="r">${qty}</td>
+    <td class="r">${isNeg?'-':''}${rate}</td>
+    <td class="${isNeg?'neg':'r'}">${isNeg?'-':''}${amt}</td>
+    <td class="calc-cell">${calcTxt||''}</td>`;
+  tbody.appendChild(tr);
+}
+
+// ══════════════════════════════════════
+//  EXCEL EXPORT
+// ══════════════════════════════════════
+function exportExcel(){
+  const d=window._D; if(!d)return;
+  const wb=XLSX.utils.book_new();
+
+  // ── Sheet 1: תלוש שכר ──
+  const s1=[
+    [d.coName,'','','תלוש משכורת','','חודש: '+d.moShort],
+    [''],
+    ['שם עובד',d.empName,'','חודש שכר',d.moHe,''],
+    ['שכר לקופ"ג',d.pensionBase,'₪','','',''],
+    [''],
+    ['── רכיבי שכר ──','כמות','תעריף ₪','סכום ₪','',''],
+    ...d.pRows.filter(r=>r.name||r.amount).map(r=>[r.name,'1.00',r.amount,r.amount,'פנסיוני','']),
+    ...(d.absDays>0?[['הנעדרויות','-'+d.absDays.toFixed(2),d.dayRate.toFixed(2),-d.absDeduction,`${d.absDays}×${d.dayRate.toFixed(2)}`,'']]:[]),
+    ...d.nRows.filter(r=>r.name||r.amount).map(r=>[r.name,'1.00',r.amount,r.amount,'לא פנסיוני','']),
+    [''],
+    ['סה"כ תשלומים (כולל שווי קיצבה)','','',d.grossPayment,'',''],
+    ['סה"כ לתשלום בפועל','','',d.actualPayment,'',''],
+    [''],
+    ['── ניכויים ──','חישוב','','סכום ₪','',''],
+    ['מס הכנסה',`${d.taxSteps.map(s=>`${s.chunk.toFixed(0)}×${(s.rate*100).toFixed(0)}%`).join('+')} − ${d.totalCrAmt.toFixed(2)}`,'',d.finalTax,'',''],
+    ['ביטוח לאומי',`${d.niRed.toFixed(0)}×1.04%+${d.niFull.toFixed(0)}×7.00%`,'',d.ni,'',''],
+    ['מס בריאות',`${d.niRed.toFixed(0)}×3.23%+${d.niFull.toFixed(0)}×5.17%`,'',d.h,'',''],
+    ...(d.hasPension?[[d.pensionName,`${d.pensionBase}×${(d.pensEmpPct*100).toFixed(1)}%`,'',d.pensEmpAmt,'','']]:[]),
+    ...(d.hasHish?[['קרן השתלמות עובד',`${d.pensionBase}×${(d.hishEmpPct*100).toFixed(1)}%`,'',d.hishEmpAmt,'','']]:[]),
+    ['סה"כ ניכויים','','',d.totalDeductions,'',''],
+    [''],
+    ['שכר נטו לתשלום','','',d.net,'',''],
+    [''],
+    ['── עלות מעסיק ──','','','סכום ₪','',''],
+    ['שכר ברוטו','','',d.pensionBase,'',''],
+    ['ביטוח לאומי מעסיק',`${d.niRed.toFixed(0)}×4.51%+${d.niFull.toFixed(0)}×7.60%`,'',d.erNI,'',''],
+    ['מס בריאות מעסיק',`${d.niRed.toFixed(0)}×3.40%+${d.niFull.toFixed(0)}×3.45%`,'',d.erH,'',''],
+    ...(d.hasPension?[
+      [`${d.pensionName} מעסיק (${(d.pensErPct*100).toFixed(1)}%)`,`${d.pensionBase}×${(d.pensErPct*100).toFixed(1)}%`,'',d.pensErAmt,'',''],
+      [`פיצויים (${(d.pensSevPct*100).toFixed(1)}%)`,`${d.pensionBase}×${(d.pensSevPct*100).toFixed(1)}%`,'',d.pensSevAmt,'','']
+    ]:[]),
+    ...(d.hasHish?[['קרן השתלמות מעסיק',`${d.pensionBase}×${(d.hishErPct*100).toFixed(1)}%`,'',d.hishErAmt,'','']]:[]),
+    ['עלות מעסיק כוללת','','',d.employerTotal,'',''],
+  ];
+  const ws1=XLSX.utils.aoa_to_sheet(s1);
+  ws1['!cols']=[{wch:32},{wch:38},{wch:8},{wch:14},{wch:14},{wch:10}];
+  ws1['!dir']='rtl';
+  XLSX.utils.book_append_sheet(wb,ws1,'תלוש שכר');
+
+  // ── Sheet 2: פירוט חישובים ──
+  const s2=[
+    ['פירוט חישובי שכר — 2026 (תיקון 252)'],[''],
+    ['── מדרגות מס הכנסה ──'],
+    ['מדרגה','טווח','שיעור','סכום בטווח','מס'],
+    ...d.taxSteps.map((s,i)=>[`מדרגה ${i+1}`,`${s.from.toLocaleString()}–${s.to===Infinity?'ומעלה':s.to.toLocaleString()}`,`${(s.rate*100).toFixed(0)}%`,s.chunk.toFixed(2),s.t.toFixed(2)]),
+    ['מס לפני זיכויים','','','',d.taxBeforeCredits.toFixed(2)],
+    [''],
+    ['── זיכויי מס ──'],
+    ['סוג','נקודות / בסיס','ערך','זיכוי ₪'],
+    ['זיכוי אישי',d.baseCr.toFixed(2)+' נקודות','×'+CR_VAL+' ₪/נקודה',(d.baseCr*CR_VAL).toFixed(2)],
+    ...(d.hasPension?[['זיכוי גמל (35%)',`min(${d.pensEmpAmt.toFixed(2)}, 7%×min(${d.pensionBase.toFixed(0)},9714))`,'×35%',d.gamelCr.toFixed(2)]]:[]),
+    ['סה"כ זיכויים','','',d.totalCrAmt.toFixed(2)],
+    ['מס הכנסה סופי','','',d.finalTax.toFixed(2)],
+    [''],
+    ['── ביטוח לאומי ומס בריאות ──'],
+    ['חלק','סכום','שיעור ב"ל','שיעור בריאות','ב"ל','בריאות'],
+    ['מופחת (עד 7,703)',d.niRed.toFixed(2),'1.04%','3.23%',(d.niRed*NI_E_R).toFixed(2),(d.niRed*H_E_R).toFixed(2)],
+    ['מלא (7,704–51,910)',d.niFull.toFixed(2),'7.00%','5.17%',(d.niFull*NI_E_F).toFixed(2),(d.niFull*H_E_F).toFixed(2)],
+    ['סה"כ','','','',d.ni.toFixed(2),d.h.toFixed(2)],
+    [''],
+    ['── ביטוח לאומי מעסיק ──'],
+    ['חלק','סכום','שיעור ב"ל','שיעור בריאות','ב"ל','בריאות'],
+    ['מופחת',d.niRed.toFixed(2),'4.51%','3.40%',(d.niRed*NI_ER_R).toFixed(2),(d.niRed*H_ER_R).toFixed(2)],
+    ['מלא',d.niFull.toFixed(2),'7.60%','3.45%',(d.niFull*NI_ER_F).toFixed(2),(d.niFull*H_ER_F).toFixed(2)],
+    ['סה"כ','','','',d.erNI.toFixed(2),d.erH.toFixed(2)],
+  ];
+  const ws2=XLSX.utils.aoa_to_sheet(s2);
+  ws2['!cols']=[{wch:30},{wch:25},{wch:14},{wch:16},{wch:12},{wch:12}];
+  ws2['!dir']='rtl';
+  XLSX.utils.book_append_sheet(wb,ws2,'פירוט חישובים');
+
+  const fname=`תלוש_${(d.empName||'עובד').replace(/\s/g,'_')}_${d.moShort.replace('/','_')}.xlsx`;
+  XLSX.writeFile(wb,fname);
+}
+
+// ── INIT ──
+renderRows();
+document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',recalc));
+recalc();
+</script>
+</body>
+</html>
